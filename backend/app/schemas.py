@@ -26,6 +26,7 @@ class User(BaseModel):
     trusted_device_id: str
     daily_transfer_limit: float
     average_transfer_amount: float
+    account_status: Literal["ACTIVE", "FROZEN"] = "ACTIVE"
 
 
 class Beneficiary(BaseModel):
@@ -100,6 +101,17 @@ class OverrideRequest(BaseModel):
 class OverrideResponse(BaseModel):
     transaction_id: str
     accepted: bool
+    message: str
+
+
+class SecurityHoldRequest(BaseModel):
+    transaction_id: str
+    reason: str = "Customer reported suspicious transfer"
+
+
+class SecurityHoldResponse(BaseModel):
+    transaction_id: str
+    held: bool
     message: str
 
 

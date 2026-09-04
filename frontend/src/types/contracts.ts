@@ -55,6 +55,12 @@ export interface DashboardResponse {
   recent_results: RiskResult[];
 }
 
+export interface SecurityHoldResponse {
+  transaction_id: string;
+  held: boolean;
+  message: string;
+}
+
 export interface Scenario {
   id: string;
   name: string;

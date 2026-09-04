@@ -27,7 +27,8 @@ def init_db() -> None:
                 usual_city TEXT NOT NULL,
                 trusted_device_id TEXT NOT NULL,
                 daily_transfer_limit REAL NOT NULL,
-                average_transfer_amount REAL NOT NULL
+                average_transfer_amount REAL NOT NULL,
+                account_status TEXT NOT NULL DEFAULT 'ACTIVE'
             );
 
             CREATE TABLE IF NOT EXISTS beneficiaries (
@@ -66,18 +67,37 @@ def init_db() -> None:
             """
         )
 
+        # Add account_status to an existing database
+        # that was created before this field existed.
+        try:
+            conn.execute(
+                """
+                ALTER TABLE users
+                ADD COLUMN account_status TEXT NOT NULL DEFAULT 'ACTIVE'
+                """
+            )
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc).lower():
+                raise
+
 
 def row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     if row is None:
         return None
+
     return {key: row[key] for key in row.keys()}
 
 
 def json_dumps(value: Any) -> str:
-    return json.dumps(value, separators=(",", ":"), default=str)
+    return json.dumps(
+        value,
+        separators=(",", ":"),
+        default=str,
+    )
 
 
 def json_loads(value: str | None) -> Any:
     if not value:
         return None
+
     return json.loads(value)
